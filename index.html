@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Star Picker</title>
+<meta name="claude:search" content="A simple tap game called Star Picker. Tap the stars before they vanish and avoid the bombs in 30 seconds with 3 lives. Purple arcade look with sparkle animations and tick sounds. Similar to whack-a-mole.">
+
+<meta name="description" content="Star Picker – a fast tap game. Pick the stars, dodge the bombs. By Ahmed waleed.">
+<meta name="author" content="Ahmed waleed">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%237c3aed'/%3E%3Cpolygon points='20,6 24.4,14.8 34,16.2 27,23 28.7,32.6 20,28 11.3,32.6 13,23 6,16.2 15.6,14.8' fill='%23ffd23f'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0b2e">
+<style>
+:root{--p1:#1a0b2e;--p2:#3b1b6d;--p3:#7c3aed;--p4:#b57bff;--glass:rgba(255,255,255,.08);--fg:#f5eeff;--muted:#bda8e6;--gold:#ffd23f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 0%,var(--p2),var(--p1) 70%);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:480px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px}
+.logo{width:34px;height:34px;filter:drop-shadow(0 0 8px rgba(181,123,255,.8))}
+.by{font-size:11px;color:var(--muted);white-space:nowrap}
+header{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:480px}
+.stat{background:var(--glass);border:1px solid rgba(181,123,255,.25);backdrop-filter:blur(6px);border-radius:14px;padding:8px 4px;text-align:center}
+.stat b{display:block;font-size:22px;line-height:1.2}
+#lives{font-size:15px!important;line-height:1.5!important;white-space:nowrap}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#bar{width:100%;max-width:480px;height:6px;border-radius:3px;background:var(--glass);margin:10px 0;overflow:hidden}
+#fill{height:100%;width:100%;background:linear-gradient(90deg,var(--p3),var(--p4));transition:width 1s linear}
+#arena{position:relative;flex:1;width:100%;max-width:480px;border-radius:20px;overflow:hidden;background:rgba(10,4,24,.55);border:1px solid rgba(181,123,255,.3);box-shadow:0 0 40px rgba(124,58,237,.35) inset;touch-action:manipulation}
+.t{position:absolute;width:64px;height:64px;border:0;background:none;font-size:46px;line-height:64px;padding:0;cursor:pointer;animation:pop .22s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 0 10px rgba(255,210,63,.7))}
+.t.bomb{filter:drop-shadow(0 0 10px rgba(255,60,90,.8))}
+@keyframes pop{from{transform:scale(.1) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+.fx{position:absolute;pointer-events:none;font-weight:800}
+.dot{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none}
+#overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:rgba(20,8,40,.88);backdrop-filter:blur(4px)}
+#overlay h1{margin:0;font-size:34px;background:linear-gradient(90deg,#fff,var(--p4));-webkit-background-clip:text;background-clip:text;color:transparent}
+#overlay p{margin:0;color:var(--muted);line-height:1.5}
+#go{font:inherit;font-weight:800;font-size:18px;padding:14px 38px;border:0;border-radius:999px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--p3),var(--p4));box-shadow:0 6px 24px rgba(124,58,237,.6)}
+#go:active{transform:scale(.96)}
+#snd{position:absolute;top:8px;right:8px;z-index:6;border:0;background:var(--glass);color:var(--fg);border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b57bff"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#lg)"/><polygon points="20,6 24.4,14.8 34,16.2 27,23 28.7,32.6 20,28 11.3,32.6 13,23 6,16.2 15.6,14.8" fill="#ffd23f"/></svg><span>Star Picker</span></div><div class="by">By : Ahmed waleed</div></div>
+<header>
+  <div class="stat"><b id="score">0</b><span>Score</span></div>
+  <div class="stat"><b id="time">30</b><span>Time</span></div>
+  <div class="stat"><b id="lives">❤️❤️❤️</b><span>Lives</span></div>
+  <div class="stat"><b id="best">0</b><span>Best</span></div>
+</header>
+<div id="bar"><div id="fill"></div></div>
+<div id="arena">
+  <button id="snd" aria-label="Toggle sound">🔊</button>
+  <div id="overlay">
+    <h1 id="title">Star Picker</h1>
+    <p id="msg">Tap the ⭐ stars before they vanish.<br>Avoid the 💣 bombs — they cost a life!<br>30 seconds. 3 lives.</p>
+    <button id="go">Start</button>
+  </div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var arena=$('arena'),overlay=$('overlay');
+  var score=0,time=30,lives=3,best=0,running=false,tick=null,spawnT=null,muted=false,ac=null,startedAt=0;
+  try{best=parseInt(localStorage.getItem('starBestPurple'),10)||0}catch(e){}
+  $('best').textContent=best;
+
+  function audio(){
+    if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}
+    if(ac&&ac.state==='suspended')ac.resume();
+  }
+  function beep(type,f1,f2,dur,vol){
+    if(muted||!ac)return;
+    try{
+      var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+      o.type=type;o.frequency.setValueAtTime(f1,t);
+      if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+      g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);
+    }catch(e){}
+  }
+  var tickSound=function(){beep('square',1300,900,.05,.07)};
+  var boomSound=function(){beep('sawtooth',160,35,.35,.18)};
+  var endSound=function(){beep('triangle',520,180,.5,.12)};
+
+  function burst(x,y,colors,label){
+    for(var i=0;i<10;i++){
+      var d=document.createElement('div');d.className='dot';
+      d.style.left=x+'px';d.style.top=y+'px';d.style.background=colors[i%colors.length];
+      arena.appendChild(d);
+      var a=Math.PI*2*i/10,r=40+Math.random()*30;
+      var an=d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px) scale(0)',opacity:0}],{duration:450,easing:'ease-out'});
+      an.onfinish=(function(n){return function(){n.remove()}})(d);
+    }
+    var l=document.createElement('div');l.className='fx';l.textContent=label;
+    l.style.left=(x-14)+'px';l.style.top=(y-20)+'px';l.style.color=colors[0];l.style.fontSize='24px';
+    arena.appendChild(l);
+    var la=l.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-50px)',opacity:0}],{duration:650,easing:'ease-out'});
+    la.onfinish=function(){l.remove()};
+  }
+  function shake(){
+    arena.animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(-6px)'},{transform:'translateX(0)'}],{duration:320});
+    arena.animate([{boxShadow:'0 0 60px rgba(255,40,80,.9) inset'},{boxShadow:'0 0 40px rgba(124,58,237,.35) inset'}],{duration:400});
+  }
+  function hearts(){var s='';for(var i=0;i<3;i++)s+=i<lives?'❤️':'🖤';$('lives').textContent=s}
+
+  function spawn(){
+    if(!running)return;
+    var elapsed=(Date.now()-startedAt)/1000;
+    var isBomb=Math.random()<Math.min(.22+elapsed*.006,.4);
+    var el=document.createElement('button');
+    el.className='t'+(isBomb?' bomb':'');el.textContent=isBomb?'💣':'⭐';
+    el.setAttribute('aria-label',isBomb?'bomb':'star');
+    el.style.left=Math.random()*Math.max(arena.clientWidth-64,0)+'px';
+    el.style.top=Math.random()*Math.max(arena.clientHeight-64,0)+'px';
+    el.addEventListener('pointerdown',function(e){
+      e.preventDefault();
+      if(!running||!el.parentNode)return;
+      var x=el.offsetLeft+32,y=el.offsetTop+32;
+      el.remove();
+      if(isBomb){
+        lives--;hearts();boomSound();shake();
+        burst(x,y,['#ff3b5c','#ff9f43','#ffd23f'],'-1 ❤️');
+        if(lives<=0)end('💥 Boom!');
+      }else{
+        score++;$('score').textContent=score;tickSound();
+        burst(x,y,['#ffd23f','#ffffff','#b57bff'],'+1');
+      }
+    });
+    arena.appendChild(el);
+    setTimeout(function(){if(el.parentNode)el.remove()},Math.max(750,1200-elapsed*12));
+    spawnT=setTimeout(spawn,Math.max(280,650-elapsed*10));
+  }
+  function end(title){
+    if(!running)return;
+    running=false;clearInterval(tick);clearTimeout(spawnT);
+    Array.prototype.slice.call(arena.querySelectorAll('.t')).forEach(function(n){n.remove()});
+    var isBest=score>best&&score>0;
+    if(isBest){best=score;$('best').textContent=best;try{localStorage.setItem('starBestPurple',String(best))}catch(e){}}
+    endSound();
+    $('title').textContent=isBest?'🎉 New best!':(title||'Time’s up!');
+    $('msg').textContent='You caught '+score+' star'+(score===1?'':'s')+'.';
+    $('go').textContent='Play again';
+    overlay.style.display='flex';
+  }
+  function start(){
+    audio();
+    score=0;time=30;lives=3;running=true;startedAt=Date.now();
+    $('score').textContent=0;$('time').textContent=30;hearts();
+    var f=$('fill');f.style.transition='none';f.style.width='100%';void f.offsetWidth;f.style.transition='width 1s linear';
+    overlay.style.display='none';
+    tick=setInterval(function(){time--;$('time').textContent=time;f.style.width=(time/30*100)+'%';if(time<=0)end('Time’s up!')},1000);
+    spawn();
+  }
+  $('go').addEventListener('click',start);
+  $('snd').addEventListener('click',function(){muted=!muted;this.textContent=muted?'🔇':'🔊';if(!muted){audio();tickSound()}});
+  window.__game={start:start,state:function(){return{score:score,time:time,lives:lives,running:running}}};
+})();
+</script>
+</body>
+</html>
